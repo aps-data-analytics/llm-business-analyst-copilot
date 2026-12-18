@@ -1,0 +1,9 @@
+# Secrets: local environment files must never be committed.
+.env
+.env.*
+!.env.example
+
+# Python and generated local data
+__pycache__/
+*.py[cod]
+data/business.db
