@@ -31,16 +31,19 @@ _ENV_KEYS = {"COPILOT_LLM", "COPILOT_MODEL", "GEMINI_API_KEY"}
 
 SCHEMA_PROMPT = """You are a business analyst assistant. Given the schema below,
 write ONE SQLite SELECT query that answers the question.
-Rules: SELECT only; no comments; revenue = quantity*unit_price*(1-discount_pct)
-for status='completed' (use the order_revenue view); always add LIMIT <= 500;
-return SQL only, no markdown fences.
+Rules: SELECT only; no comments; always add LIMIT <= 500; return SQL only,
+no markdown fences. For revenue questions use the order_revenue view and its
+precomputed revenue column: SUM(revenue) WHERE status='completed'. Do NOT
+recalculate revenue from quantity, unit_price, or discount_pct when using
+order_revenue; unit_price exists only in products, not in order_revenue.
 
 Schema:
 customers(customer_id, customer_name, region, segment, signup_date)
 products(product_id, product_name, category, unit_price)
 orders(order_id, customer_id, product_id, order_date, channel, quantity, discount_pct, status)
 support_tickets(ticket_id, customer_id, created_date, category, priority, status, resolution_hours)
-order_revenue = orders joined with region, segment, product_name, category, revenue
+order_revenue(order_id, customer_id, product_id, order_date, channel, quantity,
+              discount_pct, status, region, segment, product_name, category, revenue)
 """
 
 
@@ -143,7 +146,6 @@ def generate_sql_with_llm(question: str) -> str:
 
     kwargs: dict[str, object] = {
         "model": configured_model(),
-        "temperature": 0,
         "max_retries": 2,
     }
     # Current langchain-google-genai uses api_key; older releases used
