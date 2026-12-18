@@ -1,0 +1,3 @@
+# Core project: Python 3.10+ standard library only — nothing to install.
+# Optional, only for Gemini mode (COPILOT_LLM=gemini):
+# langchain-google-genai
